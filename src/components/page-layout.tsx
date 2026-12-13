@@ -5,24 +5,24 @@ import { Link } from "react-router"
 import { buttonVariants } from "@/components/ui"
 import { translate } from "@/services/i18n"
 
-type TodoPageLayoutProps = {
+type PageLayoutProps = {
   title: string
   children: ReactNode
   actions?: ReactNode
-  showBack?: boolean
+  backToTodos?: boolean
 }
 
-export function TodoPageLayout({
+export function PageLayout({
   title,
   children,
   actions,
-  showBack = false,
-}: TodoPageLayoutProps) {
+  backToTodos = false,
+}: PageLayoutProps) {
   return (
     <main className="min-h-svh bg-muted/35 px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-3xl space-y-5">
         <header className="space-y-3">
-          {showBack && (
+          {backToTodos && (
             <Link
               to="/todos"
               className={buttonVariants({

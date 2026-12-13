@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router"
 
 import { ErrorAlert } from "@/components/error-alert"
 import { TodoForm } from "@/components/todo-form"
-import { TodoPageLayout } from "@/components/todo-page-layout"
+import { PageLayout } from "@/components/page-layout"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -70,12 +70,12 @@ function DeleteTodo({ id }: { id: string }) {
         <ErrorAlert message={deleteError} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remove.isPending}>
-            {translate("todo.cancel")}
+            {translate("common.cancel")}
           </AlertDialogCancel>
           <Button
             variant="destructive"
             loading={remove.isPending}
-            loadingText={translate("todo.deleting")}
+            loadingText={translate("common.deleting")}
             onClick={() => remove.mutate()}
           >
             {translate("todo.delete")}
@@ -99,7 +99,7 @@ export function TodoDetailPage() {
 
   if (!query.data) {
     return (
-      <TodoPageLayout title={translate("pages.todoDetails")} showBack>
+      <PageLayout title={translate("pages.todoDetails")} backToTodos>
         {query.isPending ? (
           <Skeleton
             className="h-60"
@@ -124,19 +124,19 @@ export function TodoDetailPage() {
             </Button>
           </div>
         )}
-      </TodoPageLayout>
+      </PageLayout>
     )
   }
 
   const todo = query.data
 
   return (
-    <TodoPageLayout
+    <PageLayout
       title={translate("pages.todoDetails")}
-      showBack
+      backToTodos
       actions={<DeleteTodo id={todo.id} />}
     >
       <TodoForm key={todo.id} todo={todo} />
-    </TodoPageLayout>
+    </PageLayout>
   )
 }

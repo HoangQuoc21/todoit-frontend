@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router"
 
 import { ErrorBoundary } from "@/components/error-boundary"
 import {
+  CategoriesPage,
   NewTodoPage,
   NotFoundPage,
   PlaceholderPage,
@@ -40,10 +41,7 @@ export function App() {
           <Route path="/todos" element={<TodosPage />} />
           <Route path="/todos/new" element={<NewTodoPage />} />
           <Route path="/todos/:todoId" element={<TodoDetailPage />} />
-          <Route
-            path="/categories"
-            element={<PlaceholderPage title="pages.categories" />}
-          />
+          <Route path="/categories" element={<CategoriesPage />} />
           <Route
             path="/profile"
             element={<PlaceholderPage title="pages.profile" />}

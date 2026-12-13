@@ -1,11 +1,11 @@
 import { TodoForm } from "@/components/todo-form"
-import { TodoPageLayout } from "@/components/todo-page-layout"
+import { PageLayout } from "@/components/page-layout"
 import { translate } from "@/services/i18n"
 
 export function NewTodoPage() {
   return (
-    <TodoPageLayout title={translate("pages.newTodo")} showBack>
+    <PageLayout title={translate("pages.newTodo")} backToTodos>
       <TodoForm />
-    </TodoPageLayout>
+    </PageLayout>
   )
 }

@@ -7,6 +7,7 @@ export const FIELD_NAMES = {
   CONTENT: "content",
   DUE_DATE: "dueDate",
   CATEGORY_ID: "categoryId",
+  IS_PUBLIC: "isPublic",
 } as const
 
 export type FieldName = (typeof FIELD_NAMES)[keyof typeof FIELD_NAMES]

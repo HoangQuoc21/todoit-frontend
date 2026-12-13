@@ -1,6 +1,12 @@
 import type { en } from "./en"
 
 export const vi: typeof en = {
+  common: {
+    save: "Lưu thay đổi",
+    saving: "Đang lưu…",
+    cancel: "Hủy",
+    deleting: "Đang xóa…",
+  },
   auth: {
     name: "Họ và tên",
     email: "Email",
@@ -49,9 +55,7 @@ export const vi: typeof en = {
     imagePreview: "Ảnh đính kèm của công việc",
     imageInvalid: "Chọn ảnh JPG, JPEG hoặc PNG tối đa 5 MB.",
     removeImage: "Gỡ ảnh",
-    saving: "Đang lưu…",
     uploading: "Đang tải ảnh…",
-    save: "Lưu thay đổi",
     create: "Tạo công việc",
     saveFailed: "Không thể lưu công việc này.",
     uploadFailed: "Không thể tải ảnh lên.",
@@ -61,8 +65,27 @@ export const vi: typeof en = {
     deleteTitle: "Xóa công việc này?",
     deleteDescription: "Công việc sẽ bị xóa vĩnh viễn.",
     deleteFailed: "Không thể xóa công việc này.",
-    deleting: "Đang xóa…",
-    cancel: "Hủy",
+  },
+  category: {
+    create: "Tạo danh mục",
+    createDescription: "Tạo danh mục để nhóm các công việc liên quan.",
+    edit: "Sửa danh mục",
+    editDescription: "Đổi tên hoặc quyền hiển thị của danh mục.",
+    name: "Tên danh mục",
+    nameRequired: "Nhập tên danh mục.",
+    public: "Công khai",
+    private: "Riêng tư",
+    publicHint: "Người dùng khác có thể xem và sử dụng danh mục này.",
+    yours: "Của bạn",
+    emptyTitle: "Chưa có danh mục",
+    emptyDescription: "Tạo danh mục để sắp xếp công việc.",
+    loading: "Đang tải danh mục…",
+    loadFailed: "Không thể tải danh sách danh mục.",
+    saveFailed: "Không thể lưu danh mục này.",
+    delete: "Xóa danh mục",
+    deleteTitle: "Xóa danh mục này?",
+    deleteDescription: "Xóa vĩnh viễn danh mục %{name}?",
+    deleteFailed: "Không thể xóa danh mục này.",
   },
   errors: {
     notFound: {

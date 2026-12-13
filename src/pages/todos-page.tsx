@@ -1,9 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { CalendarClock, ChevronRight, ListTodo, Plus } from "lucide-react"
+import {
+  CalendarClock,
+  ChevronRight,
+  Folder,
+  ListTodo,
+  Plus,
+} from "lucide-react"
 import { Link } from "react-router"
 
 import { ErrorAlert } from "@/components/error-alert"
-import { TodoPageLayout } from "@/components/todo-page-layout"
+import { PageLayout } from "@/components/page-layout"
 import {
   Button,
   Card,
@@ -168,17 +174,26 @@ export function TodosPage() {
   }
 
   return (
-    <TodoPageLayout
+    <PageLayout
       title={translate("pages.todos")}
       actions={
-        <Link to="/todos/new" className={buttonVariants()}>
-          <Plus aria-hidden="true" data-icon="inline-start" />
-          {translate("todo.new")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/categories"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <Folder aria-hidden="true" data-icon="inline-start" />
+            {translate("pages.categories")}
+          </Link>
+          <Link to="/todos/new" className={buttonVariants()}>
+            <Plus aria-hidden="true" data-icon="inline-start" />
+            {translate("todo.new")}
+          </Link>
+        </div>
       }
     >
       <ErrorAlert message={completionError} />
       {renderList()}
-    </TodoPageLayout>
+    </PageLayout>
   )
 }

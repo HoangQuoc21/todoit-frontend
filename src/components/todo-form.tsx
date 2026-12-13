@@ -31,11 +31,8 @@ import {
   type UpdateTodoInput,
 } from "@/services/api"
 import { translate } from "@/services/i18n"
-import {
-  todoCategoriesQuery,
-  todoDetailQuery,
-  todoListQuery,
-} from "@/services/queries/todo-queries"
+import { categoryListQuery } from "@/services/queries/category-queries"
+import { todoDetailQuery, todoListQuery } from "@/services/queries/todo-queries"
 import type { Todo } from "@/types"
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -59,7 +56,7 @@ function getDueDateField(dueDate: number | null | undefined) {
 export function TodoForm({ todo }: TodoFormProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const categories = useQuery(todoCategoriesQuery)
+  const categories = useQuery(categoryListQuery)
   const [imageUrl, setImageUrl] = useState(todo?.imageUrl ?? null)
   const [pendingImage, setPendingImage] = useState<PendingImage | null>(null)
   const [imageError, setImageError] = useState("")
@@ -373,17 +370,17 @@ export function TodoForm({ todo }: TodoFormProps) {
               to="/todos"
               className={buttonVariants({ variant: "outline" })}
             >
-              {translate("todo.cancel")}
+              {translate("common.cancel")}
             </Link>
             <Button
               type="submit"
               loading={isSubmitting}
               loadingText={translate(
-                upload.isPending ? "todo.uploading" : "todo.saving"
+                upload.isPending ? "todo.uploading" : "common.saving"
               )}
               disabled={Boolean(imageError)}
             >
-              {translate(todo ? "todo.save" : "todo.create")}
+              {translate(todo ? "common.save" : "todo.create")}
             </Button>
           </div>
         </form>
