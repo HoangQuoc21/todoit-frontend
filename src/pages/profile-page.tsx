@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { LogOut } from "lucide-react"
 
+import { DeleteAccountCard } from "@/components/delete-account-card"
 import { ErrorAlert } from "@/components/error-alert"
 import { PageLayout } from "@/components/page-layout"
 import { ProfileForm } from "@/components/profile-form"
@@ -69,6 +70,7 @@ export function ProfilePage() {
     >
       {renderProfile()}
       <ProfilePreferences />
+      <DeleteAccountCard />
     </PageLayout>
   )
 }

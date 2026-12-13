@@ -106,6 +106,11 @@ export const vi: typeof en = {
     dark: "Tối",
     signOut: "Đăng xuất",
     signingOut: "Đang đăng xuất…",
+    deleteAccount: "Xóa tài khoản",
+    deleteTitle: "Xóa vĩnh viễn tài khoản?",
+    deleteDescription:
+      "Hồ sơ, việc cần làm, danh mục riêng và thông báo của bạn sẽ bị xóa vĩnh viễn. Người khác vẫn có thể dùng các danh mục công khai bạn đã tạo.",
+    deleteFailed: "Không thể xóa tài khoản. Vui lòng thử lại.",
   },
   errors: {
     notFound: {

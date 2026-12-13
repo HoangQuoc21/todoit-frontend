@@ -104,6 +104,11 @@ export const en = {
     dark: "Dark",
     signOut: "Sign out",
     signingOut: "Signing out…",
+    deleteAccount: "Delete account",
+    deleteTitle: "Permanently delete your account?",
+    deleteDescription:
+      "Your profile, todos, private categories, and notifications will be permanently deleted. Other people can still use the public categories you created.",
+    deleteFailed: "Could not delete your account. Please try again.",
   },
   errors: {
     notFound: {
