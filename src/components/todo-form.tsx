@@ -22,12 +22,13 @@ import {
   buttonVariants,
 } from "@/components/ui"
 import { FIELD_NAMES } from "@/constants"
+import { setFormError } from "@/lib/set-form-error"
 import {
   IMAGE_ATTACHMENT_ACCEPT,
   useImageAttachment,
 } from "@/hooks/use-image-attachment"
 import { createTodoSchema, type TodoFormValues } from "@/schemas"
-import { ApiError, todoApi, type UpdateTodoInput } from "@/services/api"
+import { todoApi, type UpdateTodoInput } from "@/services/api"
 import { translate } from "@/services/i18n"
 import { categoryListQuery } from "@/services/queries/category-queries"
 import { todoDetailQuery, todoListQuery } from "@/services/queries/todo-queries"
@@ -104,13 +105,7 @@ export function TodoForm({ todo }: TodoFormProps) {
     try {
       nextImageUrl = await uploadSelectedImage()
     } catch (error) {
-      setError("root.server", {
-        type: "server",
-        message:
-          error instanceof ApiError
-            ? error.message
-            : translate("fields.uploadFailed"),
-      })
+      setFormError(setError, error, [], translate("fields.uploadFailed"))
       return
     }
 
@@ -135,31 +130,17 @@ export function TodoForm({ todo }: TodoFormProps) {
       await save.mutateAsync(input)
       navigate("/todos", { replace: true })
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        setError("root.server", {
-          type: "server",
-          message: translate("todo.saveFailed"),
-        })
-        return
-      }
-
-      let hasFieldError = false
-      for (const { path, msg } of error.errors) {
-        if (
-          typeof msg === "string" &&
-          (path === FIELD_NAMES.TITLE ||
-            path === FIELD_NAMES.CONTENT ||
-            path === FIELD_NAMES.DUE_DATE ||
-            path === FIELD_NAMES.CATEGORY_ID)
-        ) {
-          setError(path, { type: "server", message: msg })
-          hasFieldError = true
-        }
-      }
-
-      if (!hasFieldError) {
-        setError("root.server", { type: "server", message: error.message })
-      }
+      setFormError(
+        setError,
+        error,
+        [
+          FIELD_NAMES.TITLE,
+          FIELD_NAMES.CONTENT,
+          FIELD_NAMES.DUE_DATE,
+          FIELD_NAMES.CATEGORY_ID,
+        ],
+        translate("todo.saveFailed")
+      )
     }
   }
 

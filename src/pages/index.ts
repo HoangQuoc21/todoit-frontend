@@ -1,6 +1,5 @@
 export { CategoriesPage } from "./categories-page"
 export { NotFoundPage } from "./not-found-page"
-export { PlaceholderPage } from "./placeholder-page"
 export { ServerErrorPage } from "./server-error-page"
 export { SignInPage } from "./sign-in-page"
 export { SignUpPage } from "./sign-up-page"

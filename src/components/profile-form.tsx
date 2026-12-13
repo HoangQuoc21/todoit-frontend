@@ -22,12 +22,13 @@ import {
   FieldGroup,
 } from "@/components/ui"
 import { FIELD_NAMES } from "@/constants"
+import { setFormError } from "@/lib/set-form-error"
 import {
   IMAGE_ATTACHMENT_ACCEPT,
   useImageAttachment,
 } from "@/hooks/use-image-attachment"
 import { createProfileSchema, type ProfileFormValues } from "@/schemas"
-import { ApiError, userApi } from "@/services/api"
+import { userApi } from "@/services/api"
 import { translate } from "@/services/i18n"
 import { profileQuery, toProfile } from "@/services/queries/profile-query"
 import type { Profile } from "@/types"
@@ -77,13 +78,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     try {
       imageUrl = await uploadSelectedImage()
     } catch (error) {
-      setError("root.server", {
-        type: "server",
-        message:
-          error instanceof ApiError
-            ? error.message
-            : translate("fields.uploadFailed"),
-      })
+      setFormError(setError, error, [], translate("fields.uploadFailed"))
       return
     }
 
@@ -100,29 +95,12 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       reset(profileValues(updated))
       setSaved(true)
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        setError("root.server", {
-          type: "server",
-          message: translate("profile.saveFailed"),
-        })
-        return
-      }
-
-      let hasFieldError = false
-      for (const { path, msg } of error.errors) {
-        if (
-          typeof msg === "string" &&
-          (path === FIELD_NAMES.NAME ||
-            path === FIELD_NAMES.EMAIL ||
-            path === FIELD_NAMES.PASSWORD)
-        ) {
-          setError(path, { type: "server", message: msg })
-          hasFieldError = true
-        }
-      }
-      if (!hasFieldError) {
-        setError("root.server", { type: "server", message: error.message })
-      }
+      setFormError(
+        setError,
+        error,
+        [FIELD_NAMES.NAME, FIELD_NAMES.EMAIL, FIELD_NAMES.PASSWORD],
+        translate("profile.saveFailed")
+      )
     }
   }
 

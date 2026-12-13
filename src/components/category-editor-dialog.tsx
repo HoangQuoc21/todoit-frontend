@@ -23,8 +23,9 @@ import {
   Switch,
 } from "@/components/ui"
 import { FIELD_NAMES } from "@/constants"
+import { setFormError } from "@/lib/set-form-error"
 import { createCategorySchema } from "@/schemas"
-import { ApiError, categoryApi, type CategoryInput } from "@/services/api"
+import { categoryApi, type CategoryInput } from "@/services/api"
 import { translate } from "@/services/i18n"
 import { categoryListQuery } from "@/services/queries/category-queries"
 import { todoQueryKey } from "@/services/queries/todo-queries"
@@ -77,27 +78,12 @@ export function CategoryEditorDialog({ category }: { category?: Category }) {
       await save.mutateAsync(input)
       setIsOpen(false)
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        setError("root.server", {
-          type: "server",
-          message: translate("category.saveFailed"),
-        })
-        return
-      }
-
-      let hasFieldError = false
-      for (const { path, msg } of error.errors) {
-        if (
-          (path === FIELD_NAMES.NAME || path === FIELD_NAMES.IS_PUBLIC) &&
-          typeof msg === "string"
-        ) {
-          setError(path, { type: "server", message: msg })
-          hasFieldError = true
-        }
-      }
-      if (!hasFieldError) {
-        setError("root.server", { type: "server", message: error.message })
-      }
+      setFormError(
+        setError,
+        error,
+        [FIELD_NAMES.NAME, FIELD_NAMES.IS_PUBLIC],
+        translate("category.saveFailed")
+      )
     }
   }
 

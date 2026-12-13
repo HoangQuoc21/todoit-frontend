@@ -14,12 +14,12 @@ import {
   FieldGroup,
 } from "@/components/ui"
 import { FIELD_NAMES } from "@/constants"
+import { setFormError } from "@/lib/set-form-error"
 import {
   MIN_PASSWORD_LENGTH,
   createAuthSchema,
   type AuthFormValues,
 } from "@/schemas"
-import { ApiError } from "@/services/api"
 import { translate } from "@/services/i18n"
 import { signIn, signUp, useAppDispatch } from "@/stores"
 
@@ -57,31 +57,14 @@ export function AuthForm(props: AuthFormProps) {
         await dispatch(signUp({ name, email, password }))
       }
     } catch (error) {
-      if (!(error instanceof ApiError)) {
-        setError("root.server", {
-          type: "server",
-          message: translate("auth.unexpectedError"),
-        })
-        return
-      }
-
-      const fieldsWithErrors = new Set<keyof AuthFormValues>()
-      for (const { path, msg } of error.errors) {
-        if (
-          typeof msg === "string" &&
-          (path === FIELD_NAMES.EMAIL ||
-            path === FIELD_NAMES.PASSWORD ||
-            (isSignUp && path === FIELD_NAMES.NAME)) &&
-          !fieldsWithErrors.has(path)
-        ) {
-          fieldsWithErrors.add(path)
-          setError(path, { type: "server", message: msg })
-        }
-      }
-
-      if (fieldsWithErrors.size === 0) {
-        setError("root.server", { type: "server", message: error.message })
-      }
+      setFormError(
+        setError,
+        error,
+        isSignUp
+          ? [FIELD_NAMES.EMAIL, FIELD_NAMES.PASSWORD, FIELD_NAMES.NAME]
+          : [FIELD_NAMES.EMAIL, FIELD_NAMES.PASSWORD],
+        translate("auth.unexpectedError")
+      )
     }
   }
 

@@ -109,14 +109,3 @@ export function ThemeProvider({
 
   return children
 }
-
-export function useTheme() {
-  const theme = useAppSelector((state) => state.theme.mode)
-  const dispatch = useAppDispatch()
-  const updateTheme = useCallback(
-    (nextTheme: Theme) => dispatch(setTheme(nextTheme)),
-    [dispatch]
-  )
-
-  return { theme, setTheme: updateTheme }
-}
