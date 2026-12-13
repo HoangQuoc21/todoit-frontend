@@ -5,7 +5,7 @@ import { vi } from "./vi"
 
 export type Locale = "vi" | "en"
 
-export const initialLocale: Locale = "vi"
+export const initialLocale: Locale = "en"
 
 const i18n = new I18n(
   { en, vi },
