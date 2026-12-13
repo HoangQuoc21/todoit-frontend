@@ -12,6 +12,15 @@ export type TodoInput = {
   categoryId?: string
 }
 
+export type UpdateTodoInput = Omit<
+  TodoInput,
+  "content" | "dueDate" | "categoryId"
+> & {
+  content?: string | null
+  dueDate?: number | null
+  categoryId?: string | null
+}
+
 export const todoApi = {
   async list(params?: PaginationParams) {
     const response = await apiClient.apisauce.get<
@@ -35,7 +44,7 @@ export const todoApi = {
     return unwrapResponse(response)
   },
 
-  async update(id: string, data: TodoInput) {
+  async update(id: string, data: UpdateTodoInput) {
     const response = await apiClient.apisauce.put<ApiEnvelope<Todo>>(
       `/todo/${encodeURIComponent(id)}`,
       data

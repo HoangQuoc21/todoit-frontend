@@ -2,11 +2,14 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router"
 
 import { ErrorBoundary } from "@/components/error-boundary"
 import {
+  NewTodoPage,
   NotFoundPage,
   PlaceholderPage,
   ServerErrorPage,
   SignInPage,
   SignUpPage,
+  TodoDetailPage,
+  TodosPage,
 } from "@/pages"
 import { useAppSelector } from "@/stores"
 
@@ -34,18 +37,9 @@ export function App() {
             accessToken ? <Outlet /> : <Navigate to="/sign-in" replace />
           }
         >
-          <Route
-            path="/todos"
-            element={<PlaceholderPage title="pages.todos" />}
-          />
-          <Route
-            path="/todos/new"
-            element={<PlaceholderPage title="pages.newTodo" />}
-          />
-          <Route
-            path="/todos/:todoId"
-            element={<PlaceholderPage title="pages.todoDetails" />}
-          />
+          <Route path="/todos" element={<TodosPage />} />
+          <Route path="/todos/new" element={<NewTodoPage />} />
+          <Route path="/todos/:todoId" element={<TodoDetailPage />} />
           <Route
             path="/categories"
             element={<PlaceholderPage title="pages.categories" />}

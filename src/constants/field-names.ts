@@ -3,6 +3,10 @@ export const FIELD_NAMES = {
   PASSWORD: "password",
   NAME: "name",
   IMAGE: "image",
+  TITLE: "title",
+  CONTENT: "content",
+  DUE_DATE: "dueDate",
+  CATEGORY_ID: "categoryId",
 } as const
 
 export type FieldName = (typeof FIELD_NAMES)[keyof typeof FIELD_NAMES]

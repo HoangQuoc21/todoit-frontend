@@ -12,6 +12,6 @@ export {
   type SignUpInput,
 } from "./auth-api"
 export { categoryApi, type CategoryInput } from "./category-api"
-export { todoApi, type TodoInput } from "./todo-api"
+export { todoApi, type TodoInput, type UpdateTodoInput } from "./todo-api"
 export { uploadApi } from "./upload-api"
 export { userApi, type UpdateUserInput } from "./user-api"
