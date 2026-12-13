@@ -39,7 +39,6 @@ export class ApiClient {
 }
 
 const baseURL = import.meta.env.VITE_API_BASE_URL?.trim()
-console.log("\b --> api-client.ts:42 --> baseURL:", baseURL);
 
 if (!baseURL) {
   throw new Error("Set VITE_API_BASE_URL in .env before starting TodoIt.")
