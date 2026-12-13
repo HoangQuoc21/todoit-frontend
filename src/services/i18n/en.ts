@@ -1,4 +1,16 @@
 export const en = {
+  auth: {
+    name: "Full name",
+    email: "Email",
+    password: "Password",
+    invalidEmail: "Enter a valid email address.",
+    nameRequired: "Enter your full name.",
+    passwordMinimum: "Use at least %{minimum} characters.",
+    submitting: "Submitting…",
+    haveAccount: "Already have an account?",
+    needAccount: "Need an account?",
+    unexpectedError: "Could not submit the form. Please try again.",
+  },
   pages: {
     signIn: "Sign in",
     signUp: "Sign up",

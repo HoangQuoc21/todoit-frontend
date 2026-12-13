@@ -6,7 +6,7 @@ import {
 } from "apisauce"
 import { status } from "http-status"
 
-import { TIME_UNITS } from "@/constants/time-units"
+import { TIME_UNITS } from "@/constants"
 import { translate } from "@/services/i18n"
 
 import { ApiError } from "./api-error"

@@ -1,10 +1,12 @@
+import { FIELD_NAMES } from "@/constants"
+
 import { apiClient, unwrapResponse } from "./api-client"
 import type { ApiEnvelope } from "./api.types"
 
 export const uploadApi = {
   async uploadImage(file: File) {
     const data = new FormData()
-    data.append("image", file)
+    data.append(FIELD_NAMES.IMAGE, file)
 
     const response = await apiClient.apisauce.post<ApiEnvelope<string>>(
       "/upload/image",

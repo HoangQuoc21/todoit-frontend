@@ -60,3 +60,5 @@ export type AppThunk<Result = void> = ThunkAction<
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
 export const useAppSelector = useSelector.withTypes<RootState>()
+
+export { deleteAccount, signIn, signOut, signUp } from "./auth-slice"

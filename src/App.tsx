@@ -1,9 +1,13 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router"
 
 import { ErrorBoundary } from "@/components/error-boundary"
-import { NotFoundPage } from "@/pages/not-found-page"
-import { PlaceholderPage } from "@/pages/placeholder-page"
-import { ServerErrorPage } from "@/pages/server-error-page"
+import {
+  NotFoundPage,
+  PlaceholderPage,
+  ServerErrorPage,
+  SignInPage,
+  SignUpPage,
+} from "@/pages"
 import { useAppSelector } from "@/stores"
 
 export function App() {
@@ -22,14 +26,8 @@ export function App() {
         <Route
           element={accessToken ? <Navigate to="/todos" replace /> : <Outlet />}
         >
-          <Route
-            path="/sign-in"
-            element={<PlaceholderPage title="pages.signIn" />}
-          />
-          <Route
-            path="/sign-up"
-            element={<PlaceholderPage title="pages.signUp" />}
-          />
+          <Route path="/sign-in" element={<SignInPage />} />
+          <Route path="/sign-up" element={<SignUpPage />} />
         </Route>
         <Route
           element={

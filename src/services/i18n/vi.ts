@@ -1,6 +1,18 @@
 import type { en } from "./en"
 
 export const vi: typeof en = {
+  auth: {
+    name: "Họ và tên",
+    email: "Email",
+    password: "Mật khẩu",
+    invalidEmail: "Nhập địa chỉ email hợp lệ.",
+    nameRequired: "Nhập họ và tên.",
+    passwordMinimum: "Mật khẩu phải có ít nhất %{minimum} ký tự.",
+    submitting: "Đang gửi…",
+    haveAccount: "Đã có tài khoản?",
+    needAccount: "Chưa có tài khoản?",
+    unexpectedError: "Không thể gửi yêu cầu. Vui lòng thử lại.",
+  },
   pages: {
     signIn: "Đăng nhập",
     signUp: "Đăng ký",

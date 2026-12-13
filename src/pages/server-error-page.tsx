@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui"
 import { translate } from "@/services/i18n"
 
 export function ServerErrorPage() {
