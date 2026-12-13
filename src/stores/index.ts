@@ -20,7 +20,7 @@ import storage from "redux-persist/es/storage"
 import { apiClient } from "@/services/api"
 import { setLocaleReader } from "@/services/i18n"
 
-import { authReducer } from "./auth-slice"
+import { authReducer, clearSession } from "./auth-slice"
 import { i18nReducer } from "./i18n-slice"
 import { THEME_PERSIST_KEY, themeReducer } from "./theme-slice"
 
@@ -44,6 +44,7 @@ export const store = configureStore({
 })
 
 apiClient.setAccessTokenReader(() => store.getState().auth.accessToken)
+apiClient.setUnauthorizedHandler(() => store.dispatch(clearSession()))
 setLocaleReader(() => store.getState().i18n.locale)
 
 export const persistor = persistStore(store)

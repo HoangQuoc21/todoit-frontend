@@ -4,6 +4,7 @@ import {
   type ApiResponse,
   type ApisauceInstance,
 } from "apisauce"
+import { status } from "http-status"
 
 import { TIME_UNITS } from "@/constants/time-units"
 import { translate } from "@/services/i18n"
@@ -19,10 +20,15 @@ type ApiClientConfig = {
 export class ApiClient {
   readonly apisauce: ApisauceInstance
   private readAccessToken: () => string | null = () => null
+  private onUnauthorized?: () => void
 
   constructor(config: ApiClientConfig) {
     this.apisauce = create(config)
     this.apisauce.addRequestTransform((request) => {
+      if (request.url === "/auth/sign-in" || request.url === "/auth/sign-up") {
+        return
+      }
+
       const accessToken = this.readAccessToken()
       if (accessToken) {
         request.headers = {
@@ -31,10 +37,27 @@ export class ApiClient {
         }
       }
     })
+
+    this.apisauce.addMonitor(({ status: responseStatus, config: request }) => {
+      if (responseStatus !== status.UNAUTHORIZED) return
+
+      const accessToken = this.readAccessToken()
+      // A late response from an old session must not clear the new session.
+      if (
+        accessToken &&
+        request?.headers?.Authorization === `Bearer ${accessToken}`
+      ) {
+        this.onUnauthorized?.()
+      }
+    })
   }
 
   setAccessTokenReader(readAccessToken: () => string | null) {
     this.readAccessToken = readAccessToken
+  }
+
+  setUnauthorizedHandler(handler: () => void) {
+    this.onUnauthorized = handler
   }
 }
 
