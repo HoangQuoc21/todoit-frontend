@@ -13,6 +13,10 @@ export const vi: typeof en = {
     needAccount: "Chưa có tài khoản?",
     unexpectedError: "Không thể gửi yêu cầu. Vui lòng thử lại.",
   },
+  fields: {
+    showPassword: "Hiện mật khẩu",
+    hidePassword: "Ẩn mật khẩu",
+  },
   pages: {
     signIn: "Đăng nhập",
     signUp: "Đăng ký",

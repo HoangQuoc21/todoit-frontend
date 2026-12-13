@@ -11,6 +11,10 @@ export const en = {
     needAccount: "Need an account?",
     unexpectedError: "Could not submit the form. Please try again.",
   },
+  fields: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+  },
   pages: {
     signIn: "Sign in",
     signUp: "Sign up",

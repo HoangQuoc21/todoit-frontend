@@ -4,3 +4,5 @@ export const FIELD_NAMES = {
   NAME: "name",
   IMAGE: "image",
 } as const
+
+export type FieldName = (typeof FIELD_NAMES)[keyof typeof FIELD_NAMES]
