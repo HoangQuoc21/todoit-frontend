@@ -5,6 +5,7 @@ import {
   type ApisauceInstance,
 } from "apisauce"
 
+import { TIME_UNITS } from "@/constants/time-units"
 import { translate } from "@/services/i18n"
 
 import { ApiError } from "./api-error"
@@ -17,27 +18,37 @@ type ApiClientConfig = {
 
 export class ApiClient {
   readonly apisauce: ApisauceInstance
+  private readAccessToken: () => string | null = () => null
 
   constructor(config: ApiClientConfig) {
     this.apisauce = create(config)
+    this.apisauce.addRequestTransform((request) => {
+      const accessToken = this.readAccessToken()
+      if (accessToken) {
+        request.headers = {
+          ...request.headers,
+          Authorization: `Bearer ${accessToken}`,
+        }
+      }
+    })
   }
 
-  setAccessToken(accessToken: string) {
-    this.apisauce.setHeader("Authorization", `Bearer ${accessToken}`)
-  }
-
-  clearAccessToken() {
-    this.apisauce.deleteHeader("Authorization")
+  setAccessTokenReader(readAccessToken: () => string | null) {
+    this.readAccessToken = readAccessToken
   }
 }
 
 const baseURL = import.meta.env.VITE_API_BASE_URL?.trim()
+console.log("\b --> api-client.ts:42 --> baseURL:", baseURL);
 
 if (!baseURL) {
   throw new Error("Set VITE_API_BASE_URL in .env before starting TodoIt.")
 }
 
-export const apiClient = new ApiClient({ baseURL, timeout: 30_000 })
+export const apiClient = new ApiClient({
+  baseURL,
+  timeout: TIME_UNITS.SECOND * 30,
+})
 
 export function unwrapResponse<T>(response: ApiResponse<ApiEnvelope<T>>): T {
   const { ok, problem, data: body } = response

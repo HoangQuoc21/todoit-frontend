@@ -34,8 +34,6 @@ export const userApi = {
 
   async remove() {
     const response = await apiClient.apisauce.delete<ApiEnvelope<null>>("/user")
-    const result = unwrapResponse(response)
-    apiClient.clearAccessToken()
-    return result
+    return unwrapResponse(response)
   },
 }

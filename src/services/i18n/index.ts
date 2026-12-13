@@ -3,15 +3,23 @@ import { I18n, type TranslateOptions } from "i18n-js"
 import { en } from "./en"
 import { vi } from "./vi"
 
-const defaultLocale = "vi"
+export type Locale = "vi" | "en"
+
+export const initialLocale: Locale = "vi"
+
 const i18n = new I18n(
   { en, vi },
   {
-    defaultLocale,
+    defaultLocale: initialLocale,
     enableFallback: true,
-    locale: globalThis.navigator?.language ?? defaultLocale,
   }
 )
+
+let readLocale = (): Locale => initialLocale
+
+export function setLocaleReader(reader: () => Locale) {
+  readLocale = reader
+}
 
 type PhraseKey<T> = {
   [Key in keyof T & string]: T[Key] extends string
@@ -27,5 +35,5 @@ export function translate(
   key: TranslationKey,
   options?: TranslateOptions
 ): string {
-  return i18n.translate(key, options)
+  return i18n.translate(key, { ...options, locale: readLocale() })
 }

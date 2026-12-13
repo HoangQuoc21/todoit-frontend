@@ -1,36 +1,21 @@
-import * as React from "react"
+import { useCallback, useEffect, type ReactNode } from "react"
 
-type Theme = "dark" | "light" | "system"
-type ResolvedTheme = "dark" | "light"
+import { useAppDispatch, useAppSelector } from "@/stores"
+import {
+  setTheme,
+  readPersistedTheme,
+  THEME_STORAGE_KEY,
+  type Theme,
+} from "@/stores/theme-slice"
 
 type ThemeProviderProps = {
-  children: React.ReactNode
-  defaultTheme?: Theme
-  storageKey?: string
+  children: ReactNode
   disableTransitionOnChange?: boolean
 }
 
-type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-}
-
 const COLOR_SCHEME_QUERY = "(prefers-color-scheme: dark)"
-const THEME_VALUES: Theme[] = ["dark", "light", "system"]
 
-const ThemeProviderContext = React.createContext<
-  ThemeProviderState | undefined
->(undefined)
-
-function isTheme(value: string | null): value is Theme {
-  if (value === null) {
-    return false
-  }
-
-  return THEME_VALUES.includes(value as Theme)
-}
-
-function getSystemTheme(): ResolvedTheme {
+function getSystemTheme() {
   if (window.matchMedia(COLOR_SCHEME_QUERY).matches) {
     return "dark"
   }
@@ -57,50 +42,14 @@ function disableTransitionsTemporarily() {
   }
 }
 
-function isEditableTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-
-  if (target.isContentEditable) {
-    return true
-  }
-
-  const editableParent = target.closest(
-    "input, textarea, select, [contenteditable='true']"
-  )
-  if (editableParent) {
-    return true
-  }
-
-  return false
-}
-
 export function ThemeProvider({
   children,
-  defaultTheme = "system",
-  storageKey = "theme",
   disableTransitionOnChange = true,
-  ...props
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    const storedTheme = localStorage.getItem(storageKey)
-    if (isTheme(storedTheme)) {
-      return storedTheme
-    }
+  const theme = useAppSelector((state) => state.theme.mode)
+  const dispatch = useAppDispatch()
 
-    return defaultTheme
-  })
-
-  const setTheme = React.useCallback(
-    (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme)
-      setThemeState(nextTheme)
-    },
-    [storageKey]
-  )
-
-  const applyTheme = React.useCallback(
+  const applyTheme = useCallback(
     (nextTheme: Theme) => {
       const root = document.documentElement
       const resolvedTheme =
@@ -119,7 +68,7 @@ export function ThemeProvider({
     [disableTransitionOnChange]
   )
 
-  React.useEffect(() => {
+  useEffect(() => {
     applyTheme(theme)
 
     if (theme !== "system") {
@@ -138,66 +87,17 @@ export function ThemeProvider({
     }
   }, [theme, applyTheme])
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (isEditableTarget(event.target)) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      setThemeState((currentTheme) => {
-        let nextTheme: ResolvedTheme
-        switch (currentTheme) {
-          case "dark":
-            nextTheme = "light"
-            break
-          case "light":
-            nextTheme = "dark"
-            break
-          case "system":
-            nextTheme = getSystemTheme() === "dark" ? "light" : "dark"
-            break
-        }
-
-        localStorage.setItem(storageKey, nextTheme)
-        return nextTheme
-      })
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [storageKey])
-
-  React.useEffect(() => {
+  useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {
-      if (event.storageArea !== localStorage) {
-        return
+      if (
+        event.storageArea === localStorage &&
+        event.key === THEME_STORAGE_KEY
+      ) {
+        const nextTheme = readPersistedTheme(event.newValue)
+        if (nextTheme !== undefined) {
+          dispatch(setTheme(nextTheme))
+        }
       }
-
-      if (event.key !== storageKey) {
-        return
-      }
-
-      if (isTheme(event.newValue)) {
-        setThemeState(event.newValue)
-        return
-      }
-
-      setThemeState(defaultTheme)
     }
 
     window.addEventListener("storage", handleStorageChange)
@@ -205,29 +105,18 @@ export function ThemeProvider({
     return () => {
       window.removeEventListener("storage", handleStorageChange)
     }
-  }, [defaultTheme, storageKey])
+  }, [dispatch])
 
-  const value = React.useMemo(
-    () => ({
-      theme,
-      setTheme,
-    }),
-    [theme, setTheme]
-  )
-
-  return (
-    <ThemeProviderContext.Provider {...props} value={value}>
-      {children}
-    </ThemeProviderContext.Provider>
-  )
+  return children
 }
 
-export const useTheme = () => {
-  const context = React.useContext(ThemeProviderContext)
+export function useTheme() {
+  const theme = useAppSelector((state) => state.theme.mode)
+  const dispatch = useAppDispatch()
+  const updateTheme = useCallback(
+    (nextTheme: Theme) => dispatch(setTheme(nextTheme)),
+    [dispatch]
+  )
 
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider")
-  }
-
-  return context
+  return { theme, setTheme: updateTheme }
 }

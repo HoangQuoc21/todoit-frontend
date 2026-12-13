@@ -21,25 +21,19 @@ export const authApi = {
     const response = await apiClient.apisauce.post<
       ApiEnvelope<AuthenticatedUser>
     >("/auth/sign-up", data)
-    const user = unwrapResponse(response)
-    apiClient.setAccessToken(user.accessToken)
-    return user
+    return unwrapResponse(response)
   },
 
   async signIn(data: SignInInput) {
     const response = await apiClient.apisauce.post<
       ApiEnvelope<AuthenticatedUser>
     >("/auth/sign-in", data)
-    const user = unwrapResponse(response)
-    apiClient.setAccessToken(user.accessToken)
-    return user
+    return unwrapResponse(response)
   },
 
   async signOut() {
     const response =
       await apiClient.apisauce.post<ApiEnvelope<null>>("/auth/sign-out")
-    const result = unwrapResponse(response)
-    apiClient.clearAccessToken()
-    return result
+    return unwrapResponse(response)
   },
 }
