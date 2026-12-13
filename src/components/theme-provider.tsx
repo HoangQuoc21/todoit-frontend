@@ -157,14 +157,18 @@ export function ThemeProvider({
       }
 
       setThemeState((currentTheme) => {
-        const nextTheme =
-          currentTheme === "dark"
-            ? "light"
-            : currentTheme === "light"
-              ? "dark"
-              : getSystemTheme() === "dark"
-                ? "light"
-                : "dark"
+        let nextTheme: ResolvedTheme
+        switch (currentTheme) {
+          case "dark":
+            nextTheme = "light"
+            break
+          case "light":
+            nextTheme = "dark"
+            break
+          case "system":
+            nextTheme = getSystemTheme() === "dark" ? "light" : "dark"
+            break
+        }
 
         localStorage.setItem(storageKey, nextTheme)
         return nextTheme

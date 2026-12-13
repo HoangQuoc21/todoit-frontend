@@ -1,0 +1,31 @@
+import { I18n, type TranslateOptions } from "i18n-js"
+
+import { en } from "./en"
+import { vi } from "./vi"
+
+const defaultLocale = "vi"
+const i18n = new I18n(
+  { en, vi },
+  {
+    defaultLocale,
+    enableFallback: true,
+    locale: globalThis.navigator?.language ?? defaultLocale,
+  }
+)
+
+type PhraseKey<T> = {
+  [Key in keyof T & string]: T[Key] extends string
+    ? Key
+    : T[Key] extends object
+      ? `${Key}.${PhraseKey<T[Key]>}`
+      : never
+}[keyof T & string]
+
+export type TranslationKey = PhraseKey<typeof en>
+
+export function translate(
+  key: TranslationKey,
+  options?: TranslateOptions
+): string {
+  return i18n.translate(key, options)
+}

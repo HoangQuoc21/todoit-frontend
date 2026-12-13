@@ -5,6 +5,8 @@ import {
   type ApisauceInstance,
 } from "apisauce"
 
+import { translate } from "@/services/i18n"
+
 import { ApiError } from "./api-error"
 import type { ApiEnvelope } from "./api.types"
 
@@ -46,18 +48,23 @@ export function unwrapResponse<T>(response: ApiResponse<ApiEnvelope<T>>): T {
   }
 
   if (ok && body?.success !== false) {
-    throw new ApiError("The API returned an unexpected response.", {
+    throw new ApiError(translate("api.unexpectedResponse"), {
       status,
       problem: "BAD_RESPONSE",
     })
   }
 
-  const fallbackMessage =
-    problem === TIMEOUT_ERROR
-      ? "The request timed out."
-      : status === undefined
-        ? "The API could not be reached."
-        : `The request failed (HTTP ${status}).`
+  let fallbackMessage: string
+  switch (true) {
+    case problem === TIMEOUT_ERROR:
+      fallbackMessage = translate("api.timeout")
+      break
+    case status === undefined:
+      fallbackMessage = translate("api.unreachable")
+      break
+    default:
+      fallbackMessage = translate("api.requestFailed", { status })
+  }
 
   // Keep field errors without retaining submitted values.
   const errors = Array.isArray(body?.errors)
