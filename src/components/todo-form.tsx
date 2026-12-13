@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import dayjs from "dayjs"
-import { useEffect, useState, type ChangeEvent } from "react"
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router"
 
@@ -23,25 +22,16 @@ import {
   buttonVariants,
 } from "@/components/ui"
 import { FIELD_NAMES } from "@/constants"
-import { createTodoSchema, type TodoFormValues } from "@/schemas"
 import {
-  ApiError,
-  todoApi,
-  uploadApi,
-  type UpdateTodoInput,
-} from "@/services/api"
+  IMAGE_ATTACHMENT_ACCEPT,
+  useImageAttachment,
+} from "@/hooks/use-image-attachment"
+import { createTodoSchema, type TodoFormValues } from "@/schemas"
+import { ApiError, todoApi, type UpdateTodoInput } from "@/services/api"
 import { translate } from "@/services/i18n"
 import { categoryListQuery } from "@/services/queries/category-queries"
 import { todoDetailQuery, todoListQuery } from "@/services/queries/todo-queries"
 import type { Todo } from "@/types"
-
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024
-const IMAGE_TYPES = ["image/jpeg", "image/png"]
-
-type PendingImage = {
-  file: File
-  previewUrl: string
-}
 
 type TodoFormProps = {
   todo?: Todo
@@ -57,9 +47,14 @@ export function TodoForm({ todo }: TodoFormProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const categories = useQuery(categoryListQuery)
-  const [imageUrl, setImageUrl] = useState(todo?.imageUrl ?? null)
-  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null)
-  const [imageError, setImageError] = useState("")
+  const {
+    previewUrl,
+    imageError,
+    isUploading,
+    selectImage,
+    removeImage,
+    uploadSelectedImage,
+  } = useImageAttachment(todo?.imageUrl ?? null)
   const originalDueDate = getDueDateField(todo?.dueDate)
   const originalCategoryId = todo?.category?.id ?? ""
   const {
@@ -77,7 +72,6 @@ export function TodoForm({ todo }: TodoFormProps) {
     },
   })
 
-  const upload = useMutation({ mutationFn: uploadApi.uploadImage })
   const save = useMutation({
     mutationFn: (input: UpdateTodoInput) => {
       if (todo) return todoApi.update(todo.id, input)
@@ -98,32 +92,6 @@ export function TodoForm({ todo }: TodoFormProps) {
     },
   })
 
-  useEffect(() => {
-    return () => {
-      if (pendingImage) URL.revokeObjectURL(pendingImage.previewUrl)
-    }
-  }, [pendingImage])
-
-  function selectImage(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0]
-    event.currentTarget.value = ""
-    if (!file) return
-
-    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_SIZE) {
-      setImageError(translate("todo.imageInvalid"))
-      return
-    }
-
-    setImageError("")
-    setPendingImage({ file, previewUrl: URL.createObjectURL(file) })
-  }
-
-  function removeImage() {
-    setPendingImage(null)
-    setImageUrl(null)
-    setImageError("")
-  }
-
   async function submitTodo({
     title,
     content,
@@ -132,28 +100,24 @@ export function TodoForm({ todo }: TodoFormProps) {
   }: TodoFormValues) {
     if (imageError) return
 
-    let nextImageUrl = imageUrl
-    if (pendingImage) {
-      try {
-        nextImageUrl = await upload.mutateAsync(pendingImage.file)
-        setImageUrl(nextImageUrl)
-        setPendingImage(null)
-      } catch (error) {
-        setError("root.server", {
-          type: "server",
-          message:
-            error instanceof ApiError
-              ? error.message
-              : translate("todo.uploadFailed"),
-        })
-        return
-      }
+    let nextImageUrl: string | undefined
+    try {
+      nextImageUrl = await uploadSelectedImage()
+    } catch (error) {
+      setError("root.server", {
+        type: "server",
+        message:
+          error instanceof ApiError
+            ? error.message
+            : translate("fields.uploadFailed"),
+      })
+      return
     }
 
     try {
       const input: UpdateTodoInput = {
         title,
-        imageUrl: nextImageUrl ?? undefined,
+        imageUrl: nextImageUrl,
       }
 
       if (!todo || dirtyFields.content) {
@@ -169,7 +133,7 @@ export function TodoForm({ todo }: TodoFormProps) {
       }
 
       await save.mutateAsync(input)
-      void navigate("/todos", { replace: true })
+      navigate("/todos", { replace: true })
     } catch (error) {
       if (!(error instanceof ApiError)) {
         setError("root.server", {
@@ -251,7 +215,7 @@ export function TodoForm({ todo }: TodoFormProps) {
               size="xs"
               variant="outline"
               loading={categories.isFetching}
-              onClick={() => void categories.refetch()}
+              onClick={() => categories.refetch()}
             >
               {translate("errors.retry")}
             </Button>
@@ -308,8 +272,6 @@ export function TodoForm({ todo }: TodoFormProps) {
   }
 
   function renderImage() {
-    const previewUrl = pendingImage?.previewUrl ?? imageUrl
-
     return (
       <Field className="border-t pt-5" data-invalid={Boolean(imageError)}>
         <FieldLabel htmlFor={FIELD_NAMES.IMAGE}>
@@ -318,7 +280,7 @@ export function TodoForm({ todo }: TodoFormProps) {
         <Input
           id={FIELD_NAMES.IMAGE}
           type="file"
-          accept=".jpg,.jpeg,.png"
+          accept={IMAGE_ATTACHMENT_ACCEPT}
           className="h-10"
           disabled={isSubmitting}
           onChange={selectImage}
@@ -326,7 +288,7 @@ export function TodoForm({ todo }: TodoFormProps) {
           aria-describedby={imageError ? "todo-image-error" : "todo-image-help"}
         />
         <FieldDescription id="todo-image-help">
-          {translate("todo.imageHelp")}
+          {translate("fields.imageHelp")}
         </FieldDescription>
         {imageError && (
           <FieldError id="todo-image-error">{imageError}</FieldError>
@@ -346,7 +308,7 @@ export function TodoForm({ todo }: TodoFormProps) {
             disabled={isSubmitting}
             onClick={removeImage}
           >
-            {translate("todo.removeImage")}
+            {translate("fields.removeImage")}
           </Button>
         )}
       </Field>
@@ -376,7 +338,7 @@ export function TodoForm({ todo }: TodoFormProps) {
               type="submit"
               loading={isSubmitting}
               loadingText={translate(
-                upload.isPending ? "todo.uploading" : "common.saving"
+                isUploading ? "fields.uploadingImage" : "common.saving"
               )}
               disabled={Boolean(imageError)}
             >

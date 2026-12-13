@@ -32,7 +32,7 @@ function DeleteTodo({ id }: { id: string }) {
     mutationFn: () => todoApi.remove(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: todoListQuery.queryKey })
-      void navigate("/todos", { replace: true })
+      navigate("/todos", { replace: true })
       queryClient.removeQueries({
         queryKey: todoDetailQuery(id).queryKey,
         exact: true,
@@ -118,7 +118,7 @@ export function TodoDetailPage() {
             <Button
               variant="outline"
               loading={query.isFetching}
-              onClick={() => void query.refetch()}
+              onClick={() => query.refetch()}
             >
               {translate("errors.retry")}
             </Button>

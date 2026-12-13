@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router"
 
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -5,7 +6,7 @@ import {
   CategoriesPage,
   NewTodoPage,
   NotFoundPage,
-  PlaceholderPage,
+  ProfilePage,
   ServerErrorPage,
   SignInPage,
   SignUpPage,
@@ -17,6 +18,11 @@ import { useAppSelector } from "@/stores"
 export function App() {
   const accessToken = useAppSelector((state) => state.auth.accessToken)
   const location = useLocation()
+  const locale = useAppSelector((state) => state.i18n.locale)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   return (
     <ErrorBoundary key={location.key} fallback={<ServerErrorPage />}>
@@ -42,10 +48,7 @@ export function App() {
           <Route path="/todos/new" element={<NewTodoPage />} />
           <Route path="/todos/:todoId" element={<TodoDetailPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
-          <Route
-            path="/profile"
-            element={<PlaceholderPage title="pages.profile" />}
-          />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

@@ -70,7 +70,7 @@ export function TodosPage() {
           <Button
             variant="outline"
             loading={todos.isFetching}
-            onClick={() => void todos.refetch()}
+            onClick={() => todos.refetch()}
           >
             {translate("errors.retry")}
           </Button>

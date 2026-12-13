@@ -41,7 +41,7 @@ export function CategoriesPage() {
           <Button
             variant="outline"
             loading={categories.isFetching}
-            onClick={() => void categories.refetch()}
+            onClick={() => categories.refetch()}
           >
             {translate("errors.retry")}
           </Button>

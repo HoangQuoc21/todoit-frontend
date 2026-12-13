@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, UserRound } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 
@@ -36,9 +36,19 @@ export function PageLayout({
             </Link>
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {title}
-            </h1>
+            <div className="flex items-center gap-4">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                {title}
+              </h1>
+              <Link
+                to="/profile"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <UserRound aria-hidden="true" data-icon="inline-start" />
+                {translate("pages.profile")}
+              </Link>
+            </div>
+
             {actions}
           </div>
         </header>
