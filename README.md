@@ -40,4 +40,20 @@ bun run preview
 
 `build` checks TypeScript and writes the production files to `dist/`. `preview` serves those files locally.
 
+## Run in production with Docker
+
+On the VPS, clone this repo and create `.env` in `todoit-frontend` with the public API URL.
+
+```dotenv
+VITE_API_BASE_URL=<YOUR_BACKEND_URL>
+```
+
+Build and start the frontend with Docker Compose.
+
+```bash
+docker compose up -d --build --wait
+```
+
+The container serves the production build at `http://127.0.0.1:8080` on the VPS. Use that address as the origin for `<YOUR_FRONTEND_URL>`. See [Updating the production frontend](DEVELOPMENT.md#updating-the-production-frontend) for the update script and runtime checks.
+
 See [DEVELOPMENT.md](DEVELOPMENT.md) for development commands, source structure, and a smoke-test checklist.

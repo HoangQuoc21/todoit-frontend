@@ -29,6 +29,25 @@ docker compose ps
 docker compose logs -f backend-server mongodb
 ```
 
+## Updating the production frontend
+
+Follow the [production setup](README.md#run-in-production-with-docker) on the VPS first. To update an existing deployment, run the script from the frontend checkout.
+
+```bash
+./deploy.sh
+```
+
+The script pulls the tracked branch with `git pull --ff-only`, checks the Compose configuration, builds the image, and waits for the new container to become healthy. The current container keeps serving while the image builds.
+
+The origin is `http://127.0.0.1:8080` by default. To use another port, set `FE_PORT` in the VPS frontend `.env`, run `docker compose up -d --wait`, and update your reverse proxy's origin address. To change `VITE_API_BASE_URL`, update `.env` and run `docker compose up -d --build --wait`. Vite embeds the API URL when it builds the frontend.
+
+Check the container and its logs from the frontend checkout.
+
+```bash
+docker compose ps
+docker compose logs -f frontend
+```
+
 ## Frontend commands
 
 | Command | Purpose |
